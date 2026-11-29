@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-23T06:52+09:00",
+ "updated": "2026-11-30T06:56+09:00",
  "stores": {
   "cu": {
    "ok": true,
@@ -8,13 +8,13 @@
   },
   "seven": {
    "ok": true,
-   "total": 1730,
+   "total": 1722,
    "matched": 8,
    "via": "pyony"
   },
   "emart24": {
    "ok": true,
-   "total": 1255,
+   "total": 1258,
    "matched": 9
   },
   "gs25": {
