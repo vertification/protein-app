@@ -1,18 +1,18 @@
 {
- "updated": "2026-11-23T10:01+09:00",
+ "updated": "2026-11-30T10:08+09:00",
  "brands": {
   "mc": {
    "ok": true,
-   "total": 111,
+   "total": 115,
    "missing": [
     "홍천 우리쌀 칩"
    ]
   },
   "bk": {
    "ok": true,
-   "total": 200,
+   "total": 182,
    "missing": [
-    "와주X불고기와주"
+    "오리지널스 브리티쉬 체다 에그"
    ]
   },
   "mt": {
@@ -22,7 +22,7 @@
   },
   "sw": {
    "ok": false,
-   "error": "403 https://www.subway.co.kr/menuList/sandwich",
+   "error": "403 https://www.subway.co.kr/menuList/unit",
    "missing": []
   },
   "pp": {
@@ -36,5 +36,11 @@
    ]
   }
  },
- "fresh": []
+ "fresh": [
+  {
+   "b": "bk",
+   "n": "오리지널스 브리티쉬 체다 에그",
+   "auto": true
+  }
+ ]
 }
