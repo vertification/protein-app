@@ -974,7 +974,7 @@ function renderBrands(){
     el.innerHTML = `<span class="dot" aria-hidden="true">${esc([...b.name][0])}</span>${b.name}<span class="cnt">${n}</span>`;
     el.style.setProperty('--ci', inkOn(b.color));
     el.setAttribute('aria-pressed', b.id === S.brand);
-    el.onclick = () => { S.brand = b.id; S.cat = '전체'; S.open = null; save(); renderAll(); };
+    el.onclick = () => { S.brand = b.id; S.cat = '전체'; S.open = null; S.q = ''; document.getElementById('q').value = ''; save(); renderAll(); };
     brandsEl.appendChild(el);
   });
 }
@@ -1012,7 +1012,7 @@ function renderMenu(){
   const b = B(), m = mode(); const inCart = new Map(cart().map(l => [l.k, l.qty]));
   const th = b.pw ? TH.pw : TH.ff; routeVars(document.getElementById('menu'), th);
   let items = itemsOf(b).map((i, idx) => { const pr = priceOf(i); const pm = promoOf(i, b); const ef = unitEff(pr, pm); return {...i, idx, pr, pm, ef, v: per20(ef, i.p), v0: pm ? per20(pr, i.p) : null}; })
-    .filter(i => (S.cat === '전체' || i.c === S.cat) && (!b.pw || S.ptf === 'all' || ptGroup(i.pt) === S.ptf) && (!S.q || i.n.toLowerCase().includes(S.q.toLowerCase())) && (S.sort !== 'promo' || i.pm));
+    .filter(i => (S.cat === '전체' || i.c === S.cat) && (!b.pw || S.ptf === 'all' || ptGroup(i.pt) === S.ptf) && (!S.q || i.n.toLowerCase().replace(/\s+/g, '').includes(S.q.toLowerCase().replace(/\s+/g, ''))) && (S.sort !== 'promo' || i.pm));
   const big = 1e12;
   if (S.sort === 'value' || S.sort === 'promo') items.sort((a,b) => (a.v ?? big) - (b.v ?? big));
   if (S.sort === 'price') items.sort((a,b) => (a.pr ?? big) - (b.pr ?? big));
