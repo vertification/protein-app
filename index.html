@@ -822,7 +822,7 @@ const SETS = {
     do: [['펩시콜라', 0], ['펩시콜라 제로', 0], ['사이다', 0, SODA(130, 32)], ['사이다제로', 0, Z], ['아메리카노(ICE)', 200, {k: 10, p: 0.5, na: 5, s: 0, f: 0}], ['오렌지주스', 200, {k: 150, p: 1, na: 10, s: 30, f: 0}], ['레몬에이드', 400, SODA(180, 44)], ['청포도에이드', 400, SODA(190, 46)]]},
   pp: {fee: 2100, src: '파파이스 앱(루이통버거 단품 7,800원 · 세트 9,900원)', cats: ['버거·샌드위치'],
     so: [['케이준 후라이(M)', 0]], do: [['코카-콜라(M)', 0], ['스프라이트(M)', 0], ['코카-콜라 제로(M)', 0], ['환타 오렌지(M)', 0, SODA(110, 27)]]},
-  bk: {fee: 2200, src: '버거킹 앱(콰트로치즈와퍼 단품 8,200원 · 세트 10,400원, kcal은 앱 표시값)', cats: ['와퍼·프리미엄', '주니어·밸류버거', '치킨버거', '신메뉴'],
+  bk: {fee: 2200, feeBy: {'bk-033': 1400, 'bk-034': 1400, 'bk-029': 1700}, src: '버거킹 앱(콰트로치즈와퍼 단품 8,200원 · 세트 10,400원, kcal은 앱 표시값)', cats: ['와퍼·프리미엄', '주니어·밸류버거', '치킨버거', '신메뉴'],
     so: [['프렌치프라이(R)', 0, {k: 279, p: 3, na: 350, s: 0, f: 2}], ['너겟킹 4조각', 0], ['코울슬로', 0], ['콘샐러드', 0], ['21치즈스틱', 300, {k: 136, p: 6, na: 300, s: 1, f: 3}], ['쉐이킹프라이 구운갈릭', 300], ['쉐이킹프라이 매콤치즈', 300], ['쉐이킹프라이 스윗어니언', 300],
       ['프렌치프라이(L)', 500, {k: 377, p: 4, na: 470, s: 0, f: 2.5}], ['리얼 어니언링', 500, {k: 238, p: 3, na: 450, s: 4, f: 2}], ['딥 트러플 프라이', 700], ['크리스퍼 텐더', 1000]],
     do: [['코카콜라(R)', 0, SODA(150, 37)], ['코카콜라 제로(R)', 0, Z], ['스프라이트(R)', 0, SODA(165, 40)], ['스프라이트 제로(R)', 0, Z], ['닥터페퍼 제로(R)', 0, Z], ['아메리카노', 0], ['아이스 아메리카노', 0], ['순수(미네랄워터)', 0, Z],
@@ -839,10 +839,6 @@ function setOpts(b, w){
 }
 const setPick = (b, w, k) => { const o = setOpts(b, w); return o.find(q => q.k === k) || o[0]; };
 const setParts = l => { const b = BR(l.b); return [setPick(b, 's', l.set.s).x, setPick(b, 'd', l.set.d).x]; };
-function setPrice(l, b){
-  const base = priceOf(lineItem(l), b); if (base == null) return null;
-  return base + SETS[l.b].fee + setPick(b, 's', l.set.s).up + setPick(b, 'd', l.set.d).up;
-}
 
 // ---------- 써브웨이 추가 토핑 (15cm): 가격은 공식 주문앱 화면(성남단대오거리역점, 2026.12) ----------
 // 영양은 추정: 미트 = 그 샌드위치 − 베지 차이. 베이컨·에그마요·오믈렛·아보카도·치즈 열량은 fatsecret(사용자 등록 DB) 값, 나머지는 미국 써브웨이 6인치 토핑 값 참고
@@ -865,13 +861,22 @@ const SAL_OWN = {'sw-037': '스테이크', 'sw-054': '스테이크', 'sw-038': '
 // 롯데리아 비프패티·버거킹 와퍼패티는 fatsecret(사용자 등록 DB) 열량·단백질, 버거킹 kcal은 앱 표시값. 캡처는 메뉴 하나씩이라 같은 탭의 다른 메뉴는 같은 토핑이라고 가정
 const BTOP = {
   lotteria: {cats: ['버거'], src: '롯데잇츠 앱(데리버거 화면)', list: [['egg', '반숙계란', 1100, 3, 70, 6, 70, 0.3, 1.5], ['ch', '치즈', 800, 3, 50, 3, 250, 0.5, 2.5], ['tm', '토마토', 600, 3, 5, 0.2, 0, 0.6, 0], ['bc', '베이컨', 700, 3, 40, 3, 150, 0, 1], ['pt', '비프패티', 2200, 3, 172, 7, 250, 1, 2.5]]},
-  bk: {cats: ['와퍼·프리미엄'], src: '버거킹 앱(와퍼 화면)', list: [['bc', '롱베이컨', 600, 3, 22, 1.5, 90, 0, 0.6], ['pt', '와퍼패티', 3400, 3, 227, 16, 300, 0, 7], ['ch', '슬라이스치즈', 300, 3, 43, 2.5, 200, 0.3, 2.2]]},
+  // 버거킹: 앱 캡처 11장(2026.12) 기준. 소고기 버거는 와퍼패티(와퍼류) 또는 버거패티(주니어·밸류), 치킨·오리지널스는 패티 추가 없음. 캡처 안 된 메뉴는 같은 종류 메뉴와 같다고 가정
+  bk: {cats: ['와퍼·프리미엄', '주니어·밸류버거', '치킨버거', '신메뉴'], src: '버거킹 앱(와퍼·와퍼주니어·롱치킨·통새우·맥시멈·오리지널스 화면)',
+    pick: i => { const n = i.n, chick = i.c === '치킨버거' || /크리스퍼/.test(n), shr = /통새우/.test(n) ? ['sh'] : [];
+      if (/랩/.test(n)) return [];
+      if (chick) return ['bc', 'ch', ...(/롱치킨/.test(n) ? ['dip'] : [])];
+      if (/오리지널스/.test(n) || /슈림프/.test(n)) return ['bc', 'ch', ...shr];
+      return ['bc', i.c === '주니어·밸류버거' ? 'jp' : 'pt', 'ch', ...shr]; },
+    list: [['bc', '롱베이컨', 600, 5, 22, 1.5, 90, 0, 0.6], ['pt', '와퍼패티', 3400, 3, 227, 16, 300, 0, 7], ['jp', '버거패티', 2300, 3, 114, 8, 150, 0, 3.5],
+      ['ch', '슬라이스치즈', 300, 5, 43, 2.5, 200, 0.3, 2.2], ['sh', '통새우', 500, 3, 5, 1, 40, 0, 0], ['dip', '빅 딥 체다치즈', 900, 1, 170, 4, 600, 2, 6]]},
   kfc: {cats: ['버거'], src: 'KFC 앱(둠징거 화면)', list: [['ch', '치즈', 300, 3, 45, 2.5, 220, 0.5, 2.5], ['bc', '베이컨', 600, 3, 35, 2.5, 130, 0, 1], ['leg', '다리살 필렛 교환', 1000, 1, 40, 0, 50, 0, 1]]},
   pp: {ids: ['pp-005', 'pp-006'], src: '파파이스 앱(루이통버거 화면)', list: [['ham', '잠봉햄', 400, 2, 30, 4, 250, 0.5, 0.5], ['bc', '베이컨', 400, 1, 35, 2.5, 130, 0, 1], ['bri', '브리오슈 번 교환', 500, 1, 40, 1, 50, 3, 1]]}
 };
 function topsFor(b, i){
   if (b && b.id !== 'sw') { const c = BTOP[b.id]; if (!c || !i || i.cid || !(c.ids ? c.ids.includes(i.id) : c.cats.includes(i.c))) return null;
-    return c.list.map(t => ({id: t[0], g: '토핑', n: t[1], ps: t[2], max: t[3], k: t[4], p: t[5], na: t[6], s: t[7], f: t[8]})); }
+    const ok = c.pick ? c.pick(i) : null; if (ok && !ok.length) return null;
+    return c.list.filter(t => !ok || ok.includes(t[0])).map(t => ({id: t[0], g: '토핑', n: t[1], ps: t[2], max: t[3], k: t[4], p: t[5], na: t[6], s: t[7], f: t[8]})); }
   if (!b || b.id !== 'sw' || !i || i.cid || !['샌드위치', '샐러드'].includes(i.c)) return null;
   const sal = i.c === '샐러드';
   const own = sal ? SAL_OWN[i.id] : Object.keys(SWM).find(n => SWM[n] === i.id);
@@ -882,7 +887,10 @@ function topsFor(b, i){
 const addParts = l => { const ts = (l.add && l.add.length) ? topsFor(BR(l.b), lineItem(l)) || [] : []; return ts.flatMap(t => Array(l.add.filter(a => a === t.id).length).fill(t)); }; // 같은 토핑 2개면 2번
 const addLabel = l => { const c = new Map(); addParts(l).forEach(t => c.set(t.n.replace(/ 추가$/, ''), (c.get(t.n.replace(/ 추가$/, '')) || 0) + 1)); return [...c].map(([n, q]) => q > 1 ? n + ' ×' + q : n).join(', '); };
 const plain = x => !x.set && !(x.add && x.add.length);
-function linePrice(l, b){ const base = l.set ? setPrice(l, b) : priceOf(lineItem(l), b); return base == null ? null : base + addParts(l).reduce((a, t) => a + t.ps, 0); }
+const setFee = l => SETS[l.b].feeBy?.[lineItem(l).id] ?? SETS[l.b].fee; // 롱치킨(1,400)·통새우슈림프(1,700)는 버거킹 앱 캡처에서 역산
+function lineBase(l, b){ const p = priceOf(lineItem(l), b); return p == null ? null : l.set ? p + setFee(l) : p; }
+const lineExtra = (l, b) => (l.set ? setPick(b, 's', l.set.s).up + setPick(b, 'd', l.set.d).up : 0) + addParts(l).reduce((a, t) => a + t.ps, 0);
+const dcOf = l => l.set ? (l.sdc || (l.sdc = {})) : l.dc; // 세트 할인가는 단품 할인가와 따로 기억
 function topRow(l, b){
   const ts = topsFor(b, lineItem(l)), cnt = id => (l.add || []).filter(a => a === id).length, sw = l.b === 'sw';
   const one = t => { const nm = esc(t.n.replace(/ 추가$/, '')), tail = `<span>+${won(t.ps)}${+t.p ? ' · ' + fmt(t.p) + 'g' : ''}</span>`;
@@ -905,8 +913,8 @@ function lineNut(l){
 const lineP = l => lineNut(l).p;
 function setRow(l, b){
   const opt = (w, cur) => setOpts(b, w).map(o => `<option value="${esc(o.k)}"${o.k === cur ? ' selected' : ''}>${esc(o.x.n)}${o.up ? ' +' + won(o.up) : ''}${+o.x.p ? ' · ' + fmt(o.x.p) + 'g' : ''}</option>`).join('');
-  return `<div class="setrow"><label>사이드 <select data-a="ss">${opt('s', setPick(b, 's', l.set.s).k)}</select></label><label>음료 <select data-a="sd">${opt('d', setPick(b, 'd', l.set.d).k)}</select></label>
-    <p>세트 추가금 ${won(SETS[l.b].fee)} · ${esc(SETS[l.b].src)}. 앱 메뉴판에 없는 사이드·음료의 영양은 추정이에요. 매장 값이 다르면 <b>할인</b>에 실제 세트 가격을 넣으세요.</p></div>`;
+  return `<div class="setrow setsel"><label>사이드 <select data-a="ss">${opt('s', setPick(b, 's', l.set.s).k)}</select></label><label>음료 <select data-a="sd">${opt('d', setPick(b, 'd', l.set.d).k)}</select></label>
+    <p>세트 추가금 ${won(setFee(l))} · ${esc(SETS[l.b].src)}. 앱 메뉴판에 없는 사이드·음료의 영양은 추정이에요. 매장 값이 다르면 <b>할인</b>에 실제 세트 가격을 넣으세요.</p></div>`;
 }
 
 // ---------- 행사 ----------
@@ -1409,13 +1417,14 @@ function renderSlip(){
     const lb = BR(l.b); const m = modeOf(lb); const ok = l.b + '|' + l.k + (l.set ? '|set' : '') + (l.add && l.add.length ? '|' + l.add.join('.') : '');
     if (l.b !== lastB) { lastB = l.b; const h = document.createElement('li'); h.className = 'ln-b';
       h.innerHTML = `<span class="dot" style="background:${lb.color}"></span>${esc(lb.name)}${S.mode === 'dlv' && m === 'store' ? ' <span class="tag">배달가 없어 매장가로 계산</span>' : ''}`; ul.appendChild(h); }
-    const i = lineItem(l); if (l.set && !setOK(lb, i)) delete l.set; if (l.add && !topsFor(lb, i)) delete l.add; const list = linePrice(l, lb); const dc = l.dc[m] ?? null; const pm = dc == null && plain(l) ? promoOf(i, lb) : null;
-    const amt = l.qty === 0 ? 0 : dc != null ? dc * l.qty : payFor(list, l.qty, pm); const has = amt != null; const unit = has && l.qty ? amt / l.qty : null;
-    const base = list ?? (pm && pm.t === 'price' ? pm.v : unit);
+    const i = lineItem(l); if (l.set && !setOK(lb, i)) delete l.set; if (l.add && !topsFor(lb, i)) delete l.add; const D = dcOf(l), list = lineBase(l, lb), ex = lineExtra(l, lb); const dc = D[m] ?? null; const pm = dc == null && !l.set ? promoOf(i, lb) : null;
+    const pay = dc != null ? dc * l.qty : payFor(list, l.qty, pm); // 토핑·교환금은 할인·행사가 위에 더함
+    const amt = l.qty === 0 ? 0 : pay == null ? null : pay + ex * l.qty; const has = amt != null; const unit = has && l.qty ? amt / l.qty : null;
+    const base = list != null ? list + ex : (pm && pm.t === 'price' ? pm.v + ex : unit);
     if (has) { total += amt; orig += (base ?? unit ?? 0) * l.qty; prot += lineP(l) * l.qty; } else skipped++;
     const li = document.createElement('li'); li.className = 'ln' + (l.qty === 0 ? ' zero' : '');
     const open = S.open === ok;
-    const btn = dc !== null ? (list == null ? '입력가 ' : '할인 ') + won(dc) : (list == null ? '가격 입력' : '할인');
+    const btn = (l.set ? '세트 ' : '') + (dc !== null ? (list == null ? '입력가 ' : '할인 ') + won(dc) : (list == null ? '가격 입력' : '할인'));
     li.innerHTML = `<div class="ln-top"><button type="button" class="n ln-open" title="상세 정보 보기">${esc(i.n)}${l.set ? ' 세트' : ''}${addParts(l).length ? ' + ' + esc(addLabel(l)) : ''}</button>
         <span class="amt">${has && base != null && base * l.qty !== amt ? `<s>${won(base * l.qty)}</s>` : ''}${has ? won(amt) : '—'}</span>
         <button type="button" class="ln-x" data-a="x" aria-label="${esc(i.n)} 주문서에서 삭제" title="삭제">×</button></div>
@@ -1427,7 +1436,7 @@ function renderSlip(){
         <span>단백질 ${fmt(lineP(l) * l.qty)}g</span></div>
       ${l.set ? setRow(l, lb) : ''}${S.topOpen === ok ? topRow(l, lb) : ''}
       ${!has && l.qty ? `<p class="warn" style="margin:0">${MODE[m]} 가격이 없어 합계에서 뺐습니다. 실제 가격을 알면 <b>가격 입력</b>으로 넣으세요.</p>` : ''}
-      ${open ? `<form class="dcbox"><label for="dc-in">${list == null ? '실제 1개 가격' : '할인된 1개 가격'} (${MODE[m]})</label>
+      ${open ? `<form class="dcbox"><label for="dc-in">${list == null ? '실제 1개 가격' : l.set ? '할인된 세트 가격' : '할인된 1개 가격'} (${MODE[m]}${ex ? ', 토핑·교환금 빼고' : ''})</label>
         <input id="dc-in" type="number" inputmode="numeric" min="0" step="10" value="${dc ?? ''}" placeholder="${list ?? ''}">
         <span style="font-size:12.5px">원</span><button class="mini" type="submit">적용</button>
         ${dc !== null ? '<button class="mini ghost" type="button" data-a="reset">취소</button>' : ''}<p class="err" hidden></p></form>` : ''}`;
@@ -1437,16 +1446,16 @@ function renderSlip(){
     li.querySelector('.ln-open').onclick = () => { DET = lb; showDetail(i); };
     // 세트 ↔ 단품: 같은 구성 줄이 이미 있으면 수량을 합침. 가격이 달라지므로 그 줄의 할인 입력은 지움
     const same = (x, y) => JSON.stringify(x.set || null) === JSON.stringify(y.set || null) && [...(x.add || [])].sort().join() === [...(y.add || [])].sort().join();
-    const toSet = v => { l.set = v; l.dc = {}; if (S.open === ok) S.open = null;
+    const toSet = v => { l.set = v; if (S.open === ok) S.open = null;
       const tw = S.cart.find(x => x !== l && x.b === l.b && x.k === l.k && same(x, l));
       if (tw) { tw.qty += l.qty; S.cart = S.cart.filter(x => x !== l); } save(); renderSlip(); renderMenu(); };
     const sb = li.querySelector('[data-a="set"]'); if (sb) sb.onclick = () => toSet(l.set ? undefined : {s: setOpts(lb, 's')[0].k, d: setOpts(lb, 'd')[0].k});
     const tb = li.querySelector('[data-a="top"]'); if (tb) tb.onclick = () => { S.topOpen = S.topOpen === ok ? null : ok; renderSlip(); };
-    li.querySelectorAll('.toprow input, .toprow select').forEach(x => x.onchange = () => { l.add = [...li.querySelectorAll('.toprow input:checked, .toprow select')].flatMap(y => y.tagName === 'SELECT' ? Array(+y.value).fill(y.dataset.t) : [y.value]); l.dc = {}; if (S.open === ok) S.open = null;
+    li.querySelectorAll('.toprow input, .toprow select').forEach(x => x.onchange = () => { l.add = [...li.querySelectorAll('.toprow input:checked, .toprow select')].flatMap(y => y.tagName === 'SELECT' ? Array(+y.value).fill(y.dataset.t) : [y.value]); if (S.open === ok) S.open = null;
       const nk = l.b + '|' + l.k + (l.set ? '|set' : '') + (l.add.length ? '|' + l.add.join('.') : ''); S.topOpen = nk;
       const tw = S.cart.find(y => y !== l && y.b === l.b && y.k === l.k && same(y, l)); if (tw) { tw.qty += l.qty; S.cart = S.cart.filter(y => y !== l); }
       save(); renderSlip(); renderMenu(); });
-    li.querySelectorAll('.setrow select').forEach(x => x.onchange = () => toSet({...l.set, [x.dataset.a === 'ss' ? 's' : 'd']: x.value}));
+    li.querySelectorAll('.setsel select').forEach(x => x.onchange = () => toSet({...l.set, [x.dataset.a === 'ss' ? 's' : 'd']: x.value}));
     li.querySelector('.dc').onclick = () => { S.open = open ? null : ok; renderSlip(); if (!open) setTimeout(() => document.getElementById('dc-in')?.focus(), 0); };
     const f = li.querySelector('form');
     if (f) {
@@ -1454,9 +1463,9 @@ function renderSlip(){
         const n = Number(v);
         if (v === '' || !isFinite(n) || n < 0) { err.textContent = '0원 이상 숫자로 입력하세요.'; err.hidden = false; return; }
         if (list != null && n > list) { err.textContent = `${MODE[m]} 정가(${won(list)})보다 높습니다. 할인된 가격을 입력하세요.`; err.hidden = false; return; }
-        if (list != null && n === list) delete l.dc[m]; else l.dc[m] = Math.round(n);
+        if (list != null && n === list) delete D[m]; else D[m] = Math.round(n);
         S.open = null; save(); renderSlip(); };
-      const r = f.querySelector('[data-a="reset"]'); if (r) r.onclick = () => { delete l.dc[m]; S.open = null; save(); renderSlip(); };
+      const r = f.querySelector('[data-a="reset"]'); if (r) r.onclick = () => { delete D[m]; S.open = null; save(); renderSlip(); };
     }
     ul.appendChild(li);
   });
@@ -1467,7 +1476,7 @@ function renderSlip(){
   if (po && (po.sig !== sig || !cq.length)) { delete pb[m]; po = null; save(); }
   const itemTotal = total; if (po) total = po.v;
   const v = per20(total, prot); const t = cq.length && total + prot > 0 ? tier(v) : 'na';
-  const counted = cq.filter(l => { const lb = BR(l.b); return (l.dc[modeOf(lb)] ?? (!plain(l) ? linePrice(l, lb) : unitEff(priceOf(lineItem(l), lb), promoOf(lineItem(l), lb)))) != null; });
+  const counted = cq.filter(l => { const lb = BR(l.b); return (dcOf(l)[modeOf(lb)] ?? (l.set ? lineBase(l, lb) : unitEff(priceOf(lineItem(l), lb), promoOf(lineItem(l), lb)))) != null; });
   const tot = document.getElementById('tot');
   tot.innerHTML = cq.length ? `
     <dt>메뉴 ${counted.reduce((a,l)=>a+l.qty,0)}개 ${MODE[m]} 정가</dt><dd>${won(orig)}</dd>
@@ -1494,7 +1503,7 @@ function renderSlip(){
     }
   }
   const vd = document.getElementById('verdict'); vd.className = 'verdict ' + t;
-  const est = c.some(l => modeOf(BR(l.b)) === 'dlv' && lineItem(l).nd === '추정' && l.dc.dlv == null);
+  const est = c.some(l => modeOf(BR(l.b)) === 'dlv' && lineItem(l).nd === '추정' && dcOf(l).dlv == null);
   if (!cq.length) vd.innerHTML = `<span class="lbl">단백질 20g당 가격</span><span class="val">—</span><span class="word">—</span><span class="why">메뉴를 담으면 등급이 나옵니다.</span>`;
   else if (v === null) vd.innerHTML = `<span class="lbl">단백질 20g당 가격</span><span class="val">계산 불가</span><span class="word">—</span><span class="why">${prot < 1 && total > 0 ? '담은 메뉴의 단백질이 1g 미만입니다.' : '가격이 있는 메뉴가 없습니다.'}</span>`;
   else vd.innerHTML = `<span class="lbl">단백질 20g당 가격 · ${MODE[m]}${est ? ' (추정가 포함)' : ''}${po ? ' · 입력 금액' : ''}</span><span class="val">${Math.round(v).toLocaleString('ko-KR')}<small>원</small></span><span class="word">${WORD[t]}</span>
@@ -1521,9 +1530,9 @@ function renderCombos(){
       return `<li><b>${esc(c.n)}</b> · ${ls.length}종 · 단백질 ${fmt(p)}g <button type="button" class="linkbtn" data-cb="${x}">담기</button> <button type="button" class="linkbtn" data-cbx="${x}">삭제</button></li>`; }).join('') : '<li>저장한 조합 없음 · 메뉴를 담은 뒤 이름을 붙여 저장하세요</li>'}</ul>`;
   const f = el.querySelector('#cbForm');
   if (f) f.onsubmit = e => { e.preventDefault(); const n = f.querySelector('input').value.trim() || ('조합 ' + (COMBO.length + 1));
-    COMBO = COMBO.filter(c => c.n !== n); COMBO.unshift({n, cart: S.cart.filter(l => l.qty).map(l => ({b: l.b, k: l.k, qty: l.qty, dc: {...l.dc}, set: l.set, add: l.add}))}); saveCombo(); renderCombos(); };
+    COMBO = COMBO.filter(c => c.n !== n); COMBO.unshift({n, cart: S.cart.filter(l => l.qty).map(l => ({b: l.b, k: l.k, qty: l.qty, dc: {...l.dc}, sdc: l.sdc && {...l.sdc}, set: l.set, add: l.add}))}); saveCombo(); renderCombos(); };
   el.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { const c = COMBO[+x.dataset.cb];
-    S.cart = live(c).map(l => ({b: l.b, k: l.k, qty: l.qty, dc: {...l.dc}, set: l.set, add: l.add})); S.example = false; save(); renderAll(); });
+    S.cart = live(c).map(l => ({b: l.b, k: l.k, qty: l.qty, dc: {...l.dc}, sdc: l.sdc && {...l.sdc}, set: l.set, add: l.add})); S.example = false; save(); renderAll(); });
   el.querySelectorAll('[data-cbx]').forEach(x => x.onclick = () => { COMBO.splice(+x.dataset.cbx, 1); saveCombo(); renderCombos(); });
 }
 
