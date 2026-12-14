@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T16:42+09:00",
+ "updated": "2026-12-14T22:42+09:00",
  "brands": {
   "mc": {
    "ok": true,
@@ -20,7 +20,7 @@
   },
   "sw": {
    "ok": false,
-   "error": "403 https://www.subway.co.kr/menuList/unit",
+   "error": "403 https://www.subway.co.kr/menuList/sandwich",
    "missing": []
   },
   "pp": {
