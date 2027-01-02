@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36' };
-const get = async (url, opt = {}) => { const r = await fetch(url, { ...opt, headers: { ...UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.text(); };
+const get = async (url, opt = {}) => { const r = await fetch(url, { ...opt, headers: { ...UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(`${r.status} ${url}`); return opt.enc ? new TextDecoder(opt.enc).decode(await r.arrayBuffer()) : r.text(); };
 const all = (s, re) => [...s.matchAll(re)].map(m => m[1].replace(/&amp;/g, '&').trim()).filter(Boolean);
 const num = s => { const m = String(s ?? '').match(/[\d.]+/); return m ? Number(m[0]) : null; };
 const bkCall = async tr => {
@@ -24,6 +24,8 @@ const SRC = {
   sw: async () => (await Promise.all(['sandwich', 'unit', 'salad', 'grain_salad', 'morning'].map(c => get('https://www.subway.co.kr/menuList/' + c))))
     .flatMap(h => all(h, /<strong class="tit">([^<]{2,40})<\/strong>/g)),
   pp: async () => all(await get('https://popeyes.co.kr/menu'), /<p class="subject">([^<]{2,60})<\/p>/g),
+  // 버거리: 첫 화면에 있는 영양성분표의 제품명(주석으로 숨긴 옛 메뉴는 뺌). '빅' 버거는 앱에서 다루지 않음
+  br: async () => all((await get('https://burgerry.co.kr/', { enc: 'euc-kr' })).replace(/<!--[\s\S]*?-->/g, ''), /<td>([^<]{2,40})<\/td>\s*<td>[\d.+]+\s*<\/td>\s*<td>[\d.]+\s*<\/td>/g).filter(n => !/^빅| SET$/.test(n)),
 };
 // 공식 영양 데이터 → 앱 메뉴 항목 (맥도날드·버거킹만). 단위: g, kcal, mg
 const NUT = {
@@ -34,7 +36,7 @@ const NUT = {
   bk: async () => new Map(((await bkCall('BKR0347')).body.allNutrientList || []).map(x =>
     [x.menuNm, { w: num(x.weight), k: num(x.calory), p: num(x.protein), na: num(x.natrium), s: num(x.sugars), f: num(x.satufat), src: '버거킹 공식 영양정보(BKR0347)' }])),
 };
-const NAME = { mc: '맥도날드', bk: '버거킹', mt: '맘스터치', sw: '써브웨이', pp: '파파이스' };
+const NAME = { mc: '맥도날드', bk: '버거킹', mt: '맘스터치', sw: '써브웨이', pp: '파파이스', br: '버거리' };
 // 세트·음료·소스처럼 앱이 따로 다루지 않는 이름
 const SKIP = /세트|콤보|팩$|박스|버켓|소스|카푸치노|아이스티|탄산수|추가$|비츠$|믹스$|코카|콜라|스프라이트|환타|사이다|커피|아메리카노|라떼|에이드|주스|생수|미네랄|소스$|시즈닝|케첩|잼$|티$|음료|쉐이크|플로트|아이스크림|선데이|맥플러리|콘$|\(L\)|\(R\)|\(M\)/;
 const norm = s => s.replace(/\([^)]*\)/g, '').replace(/[\s®™()[\]·,.\-/&+'’]|세트|단품|버거$/g, '').toLowerCase();
@@ -56,7 +58,8 @@ for (const [id, fn] of Object.entries(SRC)) {
     const before = new Set(prev.brands?.[id]?.missing || []);
     const added = missing.filter(n => !before.has(n));
     brands[id] = { ok: true, total: names.length, missing };
-    if (!first) added.forEach(n => fresh.push({ b: id, n }));
+    const old = prev.brands?.[id]; // 한 번도 못 읽은(새로 넣은) 브랜드는 기준만 저장하고 알리지 않음
+    if (!first && old && (old.ok || old.missing?.length)) added.forEach(n => fresh.push({ b: id, n }));
     console.log(`${NAME[id]}: 홈페이지 ${names.length}개, 앱에 없는 이름 ${missing.length}개${added.length ? ` (이번에 새로 보임 ${added.length}개: ${added.join(', ')})` : ''}`);
   } catch (e) {
     brands[id] = { ok: false, error: String(e.message || e).slice(0, 200), missing: prev.brands?.[id]?.missing || [] };
